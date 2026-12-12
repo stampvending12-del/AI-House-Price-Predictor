@@ -1,17 +1,20 @@
 
 import streamlit as st
+import joblib
 
 st.set_page_config(
     page_title="AI House Price Predictor",
-    page_icon="🏠",
-    layout="centered"
+    page_icon="🏠"
 )
+
+@st.cache_resource
+def load_model():
+    return joblib.load("house_price_model.pkl")
+
+model = load_model()
 
 st.title("🏠 AI House Price Predictor")
-
-st.write(
-    "Estimate your house price using Machine Learning."
-)
+st.write("Predict house prices using Machine Learning.")
 
 st.divider()
 
@@ -24,14 +27,14 @@ size = st.number_input(
     value=5
 )
 
-location = st.selectbox(
-    "Select City",
-    ["Islamabad", "Rawalpindi", "Lahore", "Karachi"]
-)
-
 if st.button("Predict House Price"):
-    st.info(f"House Size: {size} Marla")
-    st.info(f"Location: {location}")
-    st.success("Your property details have been received!")
+    prediction = model.predict([[size]])
+    price = prediction[0]
 
-st.caption("AI House Price Predictor | Version 1.0")
+    st.success("AI Prediction Successful!")
+    st.metric(
+        "Estimated House Price",
+        f"Rs. {price:.2f} Lakh"
+    )
+
+st.caption("AI House Price Predictor | Version 2.0")
